@@ -24,7 +24,12 @@ A `pr-` image is one contributor's unmerged branch, built by CI the moment it wa
 
 If what you want is "newer than stable" rather than "this exact pull request", install the beta app instead and skip this entire page. **ESPresense Companion - BETA** ships from the [same repository](https://github.com/ESPresense/hassio-addons) you already added, as a separate app with its own slug, currently 2.6.9-beta.5. It installs, updates and uninstalls like any other app — no hand-edited files.
 
-One thing carries over even on that shortcut: **stop the Companion you already run before you start the beta, and turn off its Start on boot.** The two are identical where it matters — same ports 8267 and 8268 on the host network, same `/config/espresense` — so only one of them can run at a time, and stopping an app does not stop it coming back at the next boot. Going back, do it in the other order: uninstall the beta, or turn *its* **Start on boot** off, before you switch stable's back on. Two installed apps with the toggle on both start at the next boot, and you are back in the same fight. Both also show as "ESPresense" in the sidebar, so label-check before you click.
+One thing carries over even on that shortcut: only one Companion can run at a time. The beta is identical to stable where it matters — same ports 8267 and 8268 on the host network, same `/config/espresense` — and the two settings involved are independent of each other. **Stopping an app does not stop it starting at the next boot, and switching Start on boot on does not start it now.** So each direction takes two actions:
+
+- **Going to the beta:** stop stable and turn its **Start on boot** off, then install and start the beta.
+- **Coming back:** stop the beta — and uninstall it, or turn its own **Start on boot** off — then start stable and switch its **Start on boot** back on.
+
+Both show as "ESPresense" in the sidebar, so label-check before you click.
 
 Use a PR build when you need one specific unmerged change: a fix someone asked you to confirm, or your own branch.
 
