@@ -115,17 +115,18 @@ The node publishes `power` (W), `energy` (kWh, kept across restarts) and, when i
 
 ## I2C Settings
 
-Configure up to 3 I2C buses. Buses 1 and 2 are the ESP32's hardware I2C. **Bus 3 (software)** is bit-banged at about 100 kHz on any two pins and is only for the battery gauge. v5 has no default I2C pins: a bus is off until its pins are set, by hand or by a board template.
+Configure up to 3 I2C buses. Buses 1 and 2 are the ESP32's hardware I2C. **Bus 3 (software)** runs on any two suitable GPIOs and can be used by the battery gauge and SCD30. v5 has no default I2C pins: a bus is off until its pins are set, by hand or by a board template.
 
 * **SDA pin** / **SCL pin** - the bus's two pins.
 * **Debug I2C addresses** - scans the buses and logs the addresses found to the serial console.
 
 ## I2C Sensors
 
-Each sensor has an **I2C Bus** dropdown (None, Bus 1 or Bus 2); picking a bus turns the sensor on. Most also have an optional **I2C address**, with the chip's possible addresses shown in the box; leave it blank to auto-detect. The **Add-ons** pages have [templates](/configuration/templates) for common sensor boards, such as the [M5Stack ENV IV](/addons/m5stack-env-iv).
+Each sensor has an **I2C Bus** dropdown; picking a supported bus turns the sensor on. Most sensors use Bus 1 or Bus 2 and have an optional **I2C address**, with the chip's possible addresses shown in the box; leave it blank to auto-detect. The **Add-ons** pages have [templates](/configuration/templates) for common sensor boards, such as the [M5Stack ENV IV](/addons/m5stack-env-iv).
 
 * **AHTX0**, **BH1750**, **BME280**, **BMP280** - bus and address.
 * **BMP085/BMP180**, **SGP30**, **SCD4x** - bus only; each has one address.
+* **SCD30** - choose **Bus 3 (software)** after setting its SDA and SCL pins. The fixed address is `0x61`. The software bus accommodates the sensor's clock stretching. Home Assistant discovers separate CO₂, temperature, and humidity entities.
 * **TSL2561** - bus, address and **gain** (auto, 1x, 16x).
 * **SHT3x / SHT4x** (including SHT85) - bus only; the sensor is found at 0x44 or 0x45 automatically. The page also lists SHTC1/3, SHTW, SHT2x, HTU21D and Si7021, but v5 only detects SHT3x and SHT4x.
 
