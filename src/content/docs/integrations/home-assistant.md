@@ -85,6 +85,9 @@ does not have every entity in this table.
 | Prerelease | switch | Standard node |
 | Raw Weight | sensor | When the relevant hardware or feature is configured |
 | Restart | button | Standard node |
+| SCD30 CO2 | sensor | When the relevant hardware or feature is configured |
+| SCD30 Humidity | sensor | When the relevant hardware or feature is configured |
+| SCD30 Temperature | sensor | When the relevant hardware or feature is configured |
 | Temperature | sensor | When the relevant hardware or feature is configured |
 | TSL2561 Lux | sensor | When the relevant hardware or feature is configured |
 | TVOC | sensor | When the relevant hardware or feature is configured |
