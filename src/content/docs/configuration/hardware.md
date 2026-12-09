@@ -126,7 +126,7 @@ Each sensor has an **I2C Bus** dropdown (None, Bus 1 or Bus 2); picking a bus tu
 
 * **AHTX0**, **BH1750**, **BME280**, **BMP280** - bus and address.
 * **BMP085/BMP180**, **SGP30**, **SCD4x** - bus only; each has one address.
-* **SCD30** - use hardware Bus 1 on ESP32-C3, ESP32-C6, or ESP32-S3. ESP32-S3 can also use Bus 2. The fixed address is `0x61`. The original ESP32 cannot accommodate the longest SCD30 clock stretch. Home Assistant discovers separate CO₂, temperature, and humidity entities.
+* **SCD30** (requires a firmware build containing [PR #2691](https://github.com/ESPresense/ESPresense/pull/2691)) - use hardware Bus 1 on ESP32-C3, ESP32-C6, or ESP32-S3. ESP32-S3 can also use Bus 2. The fixed address is `0x61`. The original ESP32 cannot accommodate the longest SCD30 clock stretch. Home Assistant discovers separate CO₂, temperature, and humidity entities.
 * **TSL2561** - bus, address and **gain** (auto, 1x, 16x).
 * **SHT3x / SHT4x** (including SHT85) - bus only; the sensor is found at 0x44 or 0x45 automatically. The page also lists SHTC1/3, SHTW, SHT2x, HTU21D and Si7021, but v5 only detects SHT3x and SHT4x.
 
@@ -141,4 +141,4 @@ Each sensor has an **I2C Bus** dropdown (None, Bus 1 or Bus 2); picking a bus tu
 
 Before v5.0.0b5 the AXP192 was a checkbox and a sensor turned on when its address was set. Nodes upgraded to v5.0.0b5 are converted once, and older templates still apply.
 
-*Last verified against firmware v5.0.0b5 (2026-10-28).*
+*The settings above, except for SCD30, were last verified against firmware v5.0.0b5 (2026-10-28).*
