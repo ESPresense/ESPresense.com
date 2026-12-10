@@ -52,7 +52,7 @@ Also check the [Installation Troubleshooting](/companion/installation/#troublesh
 - Confirm the ids in each node's `floors` list match floor ids in the `floors` section
 - Verify coords are within room boundaries
 - Check that each node has a unique name
-- Ensure node maximum distance is set to 0
+- Check node maximum distance isn't set too low (default 16 m)
 - Verify node firmware version
 
 ## Device Tracking Issues
@@ -90,7 +90,7 @@ espresense/rooms/+/telemetry     # Node status
 
 ### No Position Found
 - Ensure you have at least 3 nodes for basic positioning
-- Check that node maximum distance is set to 0
+- Check node maximum distance isn't cutting off fixes; raise it (or set 0 for no limit) if nodes are sparse
 - Ensure each node has a unique name
 
 ### Poor Accuracy
