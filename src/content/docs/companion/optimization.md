@@ -36,7 +36,7 @@ ESPresense Companion automatically optimizes node settings using the iBeacons ea
 2. Every `optimization_interval_secs` (default: every 900 seconds):
    - Fits new settings on the older part of the history
    - Holds out the newest `validation_fraction` (default: 0.2) of the history and scores the new settings and the current ones on it
-   - If the new settings score better, they are applied to the nodes
+   - The new settings are applied only if they beat the current ones by more than `minimum_improvement`, have at least `min_samples` measurements, win on every validation snapshot on its own (not just on the total), and, if they move a node's reference RSSI, still win when devices keep their own `rssi@1m`
    - If not, they are discarded
 
 #### Optimizer

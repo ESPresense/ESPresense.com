@@ -132,9 +132,9 @@ These are configured at boot (over the captive portal / Network page) and **cann
 | `wifi-password` | string | (empty) | Wi-Fi password. Same MQTT setter as above. |
 | `ap-password` | string | (empty) | Password for the fallback configuration AP. 8–63 characters for WPA2; empty or shorter leaves the AP open. **UI only** — not settable over MQTT. |
 | `wifi_timeout` | integer seconds | `60` | Seconds to wait for Wi-Fi before falling back to the captive portal. `-1` = wait forever. |
-| `portal_timeout` | integer seconds | `300` | Seconds to keep the captive portal up before rebooting and retrying Wi-Fi. |
+| `portal_timeout` | integer seconds | `300` | Seconds after boot before a node still in the captive portal reboots and retries Wi-Fi. |
 | `mqtt_host` | string | (build default) | MQTT broker: a hostname or IP (port 1883), `host:port`, or a URL — `mqtt://host[:port]`, or `mqtts://host[:port]` for TLS (port 8883 by default). Replaces v4's separate `mqtt_port`, which is folded in on upgrade. Can be changed over MQTT with `<room>/mqtt-url/set` (see [Commands](#commands)). |
-| `mqtt_user` / `mqtt_pass` | string | (empty) | Broker credentials. **UI only.** |
+| `mqtt_user` / `mqtt_pass` | string | (empty) | Broker credentials. Set in the UI, or over MQTT as part of the `mqtt-url/set` URL (`mqtts://user:pass@host`). |
 | `mqtt_ca` | PEM text | (empty) | CA certificate for an `mqtts://` broker. Empty = the built-in public CA bundle. |
 | `discovery` | checkbox | `ON` | Publish Home Assistant MQTT-discovery payloads on connect. |
 | `discovery_prefix` | string | `homeassistant` | Home Assistant discovery prefix. Only change if your HA install uses a non-default prefix. |
@@ -157,7 +157,7 @@ These are configured at boot (over the captive portal / Network page) and **cann
 | `<room>/restart/set` *(or `reboot/set`)* | (any) | Restart the node immediately. |
 | `<room>/update/set` | `http(s)://...` or any non-URL value | With a URL: fetch firmware from that URL and reboot. With any non-empty value that doesn't start with `http` (e.g. `PRESS`): reboot and update from the built-in release URL. |
 | `<room>/name/set` | string | Rename the room (saved; takes effect after a restart). Slugified to form the device id. Empty payload resets to the MAC. |
-| `<room>/mqtt-url/set` | `mqtt://…` or `mqtts://…` URL | Save a new broker URL and restart. Works on the `*` room, so one retained publish moves the fleet; the URL already in use is ignored, so a retained message doesn't cause a restart loop. Non-URL values and other schemes are refused. |
+| `<room>/mqtt-url/set` | `mqtt://…` or `mqtts://…` URL | Save a new broker URL and restart. To change the credentials too, put them in the URL (`mqtts://user:pass@broker`; %-encode any `/ ? #` in the password); without them the current credentials are kept. The CA certificate can't be changed this way, so a broker that needs a different private CA must be set in the UI. Works on the `*` room, so one retained publish moves the fleet; the URL already in use is ignored, so a retained message doesn't cause a restart loop. Non-URL values and other schemes are refused. |
 | `<room>/enroll/set` | `id\|name` or `name` or `PRESS` | Enter BLE enrollment mode for 2 minutes. See [Apple devices → Enrollment](/apple/#enrollment-easiest). |
 | `<room>/cancelEnroll/set` | (any) | Leave enrollment mode immediately. |
 

@@ -22,7 +22,7 @@ The configuration AP is named `espresense-<room>` (for example `espresense-a1b2c
 * **Wi-Fi Password** — WPA2 passphrase. Stored unencrypted on the device.
 * **Configuration AP Password** (`ap-password`, default empty) — WPA2 passphrase for the fallback configuration AP. Must be 8–63 characters; empty or shorter leaves the AP open.
 * **Seconds to wait for WiFi before captive portal** (`wifi_timeout`, default `60`s) — `-1` waits forever instead of falling back to the portal.
-* **Seconds to wait in captive portal before reboot** (`portal_timeout`, default `300`s).
+* **Seconds to wait in captive portal before reboot** (`portal_timeout`, default `300`s). Counted from boot, not from when the portal opens, so with the default `wifi_timeout` the portal is up for about 4 minutes.
 * **Ethernet Type** — select your Ethernet connection type if the board has an Ethernet PHY (Olimex POE, M5Stack PoE Atom, etc.). Leave blank for Wi-Fi-only nodes.
 * **NTP Host** (`ntp_host`, optional) — time server. Leave empty to use `pool.ntp.org` and `time.nist.gov`.
 

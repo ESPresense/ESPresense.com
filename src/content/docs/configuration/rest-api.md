@@ -73,7 +73,7 @@ curl http://kitchen.local/json/devices
 }
 ```
 
-Each entry is one currently-tracked BLE fingerprint. The full shape is what `BleFingerprint::fill()` emits — `mac`, `id`, `name` (if known), `rssi@1m`, `rssi` (smoothed, with the node's `rx_offset_rssi` applied), `rawRssi` (the same smoothed value before the offset), `rssiVar`, `distance` (m) and its variance `var`, `close` (when near), `int` (average advertisement interval, ms), and sensor readings (`mV`, `batt`, `lowBatt`, `temp`, `rh`) when the device broadcasts them.
+Each entry is one currently-tracked BLE fingerprint. The full shape is what `BleFingerprint::fill()` emits — `mac`, `id`, `name` (if known), `rssi@1m`, `rssi` (smoothed, with the node's `rx_offset_rssi` applied), `rawRssi` (the same smoothed value before the offset), `rssiVar`, `distance` (m) and its variance `var`, `close` (when near), `int` (average gap between advertisements over the RSSI window, ms; left out until two have been seen), and sensor readings (`mV`, `batt`, `lowBatt`, `temp`, `rh`) when the device broadcasts them.
 
 Add `?showAll=1` to include fingerprints that are normally invisible. With this parameter, entries that are normally visible have `"vis": true`; invisible entries do not have the `vis` field. The presence of `showAll` enables this behavior, regardless of its value.
 

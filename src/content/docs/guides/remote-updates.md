@@ -136,7 +136,7 @@ If Wi-Fi is unreachable, the node opens its own access point:
 1. At boot it waits `wifi_timeout` seconds (default `60`) for an address.
 2. It then starts an AP named `espresense-<room>`. With the default room name (the chip MAC) that looks like `espresense-a1b2c3`.
 3. Join it. The captive portal should open; if not, browse to `http://192.168.4.1`.
-4. The portal stays up for `portal_timeout` seconds (default `300`), then the node reboots and retries Wi-Fi.
+4. The portal stays up until the node has been running for `portal_timeout` seconds (default `300`, counted from boot), then the node reboots and retries Wi-Fi.
 
 The AP is **open by default**. To secure it, set **Network → Configuration AP Password** (`ap-password`) to an 8–63 character passphrase; the node then uses WPA2. An empty or too-short value leaves the AP open.
 

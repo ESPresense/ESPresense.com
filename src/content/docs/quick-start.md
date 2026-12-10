@@ -114,7 +114,7 @@ That's it for the first pass — the defaults are reasonable. Once you have more
 To track a specific Apple device reliably, you "enroll" it with ESPresense. Enrollment captures the device's **Identity Resolving Key (IRK)** so ESPresense can recognise the device even after its Bluetooth MAC rotates (which iOS does periodically for privacy).
 
 1. In the node's web UI, click **Devices**, or visit `http://<node-ip>/devices`.
-2. Click **Enroll**. In the dialog, type a stable name for your phone — for example `dans-iphone` — and leave the device type and ID empty, so the ID is the name. This is the id Home Assistant will use.
+2. Click **Enroll**. In the dialog, type a stable name for your phone — for example `dans-iphone` — and leave the device type and ID empty. The ID is generated from the name in lowercase with spaces turned into dashes (`Dan's iPhone` becomes `dans-iphone`). This ID is what Home Assistant will use.
 3. Click **Enroll** in the dialog. It shows a countdown — ESPresense is now advertising itself as a Bluetooth pairing target for the next ~2 minutes.
 4. On your iPhone or iPad, open **Settings → Bluetooth**. Wait a few seconds; a device called `ESPresense` appears in the list.
 5. Tap it. iOS asks if you want to pair — accept.
@@ -131,7 +131,7 @@ For **Android phones**, ESPresense relies on a beacon app emitting a stable iBea
 Auto-discovery handles the node. For per-device tracking, you tell Home Assistant which device IDs to follow with the `mqtt_room` integration.
 
 1. In Home Assistant, open **Settings → Devices & Services → Helpers** (or edit `configuration.yaml` directly).
-2. Add the following to `configuration.yaml`. Replace `dans-iphone` with the name you used in Step 5:
+2. Add the following to `configuration.yaml`. Replace `dans-iphone` with the ID from Step 5:
 
    ```yaml
    sensor:

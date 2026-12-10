@@ -130,6 +130,7 @@ Requirements:
 - Node coordinates on the floorplan are correct (measure with a tape, don't eyeball — even 50 cm matters).
 - At least three nodes that can hear each other.
 - Auto-optimization enabled in the Companion config.
+- Companion v2.4.1 or later for v5 nodes. Older versions can't see the receiver offset and will calibrate a node with a non-zero offset wrongly.
 
 Results show up on the **Calibration** page in the Companion UI, where you can also reset them across all nodes. Full details: [Companion → Optimization](/companion/optimization).
 
