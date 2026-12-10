@@ -24,47 +24,48 @@ There are quite a few ways to get a terminal:
 Reset the device (using the on-board reset button), and watch the messages that are logged. You should see a message indicating that it connected to your WiFi, and the IP address it has been assigned.
 
 ```text
-Connecting to WiFi SSID MyNetwork.....192.168.128.132
-Version:     v1.1.0-beta4
-IP address:  192.168.128.132
-DNS address: 192.168.128.9
-Hostname:    espresense-dining
-Room:        dining
-Telemetry:   enabled
-Rooms:       enabled
-Devices:     enabled
-Max Distance: 16
-Connecting to MQTT mqtt.mynetwork.org 1883
-0 New   | MAC: d0034b0fee27, ID: apple:1005:9-12
-0 New   | MAC: 640331c80302, ID: apple:1005:9-4
-0 New   | MAC: 6d16f962b561, ID: apple:1002:6-12
+Connecting to WiFi SSID 'MyNetwork'..... connected WiFi!
+Version:      v1.1.0-beta4
+IP address:   192.168.128.132
+DNS address:  192.168.128.9
+Hostname:     espresense-dining
+Room:         dining
+Mqtt server:  mqtt://mqtt.mynetwork.org
+Max Distance: 16.00
+Query:
+Include:
+Exclude:
+Known Macs:
+Count Ids:
+0 New    | d0034b0fee27 | apple:1005:9-12                                           -78.0dBm
+0 New    | 640331c80302 | apple:1005:9-4                                            -81.0dBm
+0 New    | 6d16f962b561 | apple:1002:6-12                                           -90.0dBm
 ```
 
 If your device won't connect to your wireless network, copy and paste any logs you see into your issue.
 
 ## ESP32 via MQTT
 
-To report devices, the ESP32 must be connected to your MQTT server. It will attempt to connect once it has established a connection to your wireless network. Once connected, the device will publish a status message ("available") to the `espresense/rooms/<room>/status` topic. It also publishes your configuration information to the `espresense/rooms/<room>/telemetry` topic which consists of:
+To report devices, the ESP32 must be connected to your MQTT server. It will attempt to connect once it has established a connection to your wireless network. Once connected, the device will publish a status message ("online") to the `espresense/rooms/<room>/status` topic. It also publishes your configuration information to the `espresense/rooms/<room>/telemetry` topic which consists of:
 
 ![Home Assistant telemetry](/images/binary_sensor_with_telemetry.png)
 
-* **IP**: the assigned IP address of the device
-* **Uptime**: the uptime of the node in seconds
-* **Firm**: the flavor of the firmware
-* **Rssi**: the wifi rssi
-* **Ver**: the version of the firmware
-* **Seen**: the total number of devices seen
-* **Adverts**: the number of device advertisements seen in the last scan
-* **Reported**: the number of devices reported in the last scan
-* **FreeHeap**: the current size of free heap memory (esp_get_free_heap_size())
-* **MinFreeHeap**: the minimum size of free heap memory that was available during program execution (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL))
-* **MaxAllocHeap**: largest block of heap that can be allocated at once (heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL))
-* **ResetReason**: the reason for the last reset
+* **ip**: the assigned IP address of the device
+* **uptime**: the uptime of the node in seconds
+* **reset**: the reason for the last reset (e.g. `poweron`, `sw`, `panic`, `task_wdt`, `brownout`)
+* **firm**: the flavor of the firmware
+* **rssi**: the wifi rssi
+* **ver**: the version of the firmware
+* **adverts**: the number of device advertisements seen since the last report
+* **seen**: the number of devices seen since the last report
+* **reported**: the number of devices reported since the last report
+* **freeHeap**: the current size of free heap memory (esp_get_free_heap_size())
+* **maxHeap**: largest block of heap that can be allocated at once (heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT))
 
 If you do not see any information being published to either the status or telemetry topics then you will want to connect to the serial monitor and check the logs. Verify that your MQTT user name and password is correct, and check the logs on your MQTT server itself. You should see it reporting a new client connected from the ESP32's IP address:
 
 ```text
-New client connected from 192.168.1.104 as esp32_d (c1, k60, u'my_mqtt_username').
+New client connected from 192.168.1.104 as espresense-dining (c1, k60, u'my_mqtt_username').
 ```
 
 ### MQTT via terminal
@@ -72,7 +73,7 @@ New client connected from 192.168.1.104 as esp32_d (c1, k60, u'my_mqtt_username'
 To view what devices are being reported on the MQTT topic, you can use a tool such as [mosquitto_sub](https://mosquitto.org/man/mosquitto_sub-1.html) to connect to and view what is being reported. This will provide you with the data format you'll need to follow when writing the configuration:
 
 ```text
-mosquitto_sub -h <mqtt server IP address> -u <my mqtt user> -P <my mqtt password> -v -t "room_presence/#" | ts
+mosquitto_sub -h <mqtt server IP address> -u <my mqtt user> -P <my mqtt password> -v -t "espresense/#" | ts
 ```
 
 For example, if using Docker: mosquitto-eclipse comes with mosquitto_sub, so enter a shell:

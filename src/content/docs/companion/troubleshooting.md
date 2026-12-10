@@ -35,12 +35,12 @@ Also check the [Installation Troubleshooting](/companion/installation/#troublesh
 ### Discovery Not Working
 - Verify "Discovery" is enabled in MQTT configuration
 - Check MQTT logs for discovery messages
-- Try manually configuring MQTT in the Companion's MQTT tab
+- Try setting the MQTT connection manually in the `mqtt:` section of the Companion's `config.yaml`
 
 ## Configuration Issues
 
 ### Room Layout Problems
-- Verify floor ID matches between rooms and floor sections
+- Verify rooms are listed under their floor's `rooms:`, not at the top level
 - Check points format: `[[x,y], [x,y]]`
 - Ensure coordinates are within floor bounds
 - Confirm measurements use consistent units
@@ -49,10 +49,10 @@ Also check the [Installation Troubleshooting](/companion/installation/#troublesh
 - Look for overlapping room definitions
 
 ### Node Configuration
-- Confirm room ID matches between nodes and rooms sections
+- Confirm the ids in each node's `floors` list match floor ids in the `floors` section
 - Verify coords are within room boundaries
 - Check that each node has a unique name
-- Ensure node maximum distance is set to 0
+- Check node maximum distance isn't set too low (default 16 m)
 - Verify node firmware version
 
 ## Device Tracking Issues
@@ -82,7 +82,7 @@ Check these logs for troubleshooting:
 ### MQTT Topics to Monitor
 ```
 espresense/rooms/+/max_distance  # Node distance settings
-espresense/devices/+             # Device updates
+espresense/devices/+/+           # Device updates (device id / node id)
 espresense/rooms/+/telemetry     # Node status
 ```
 
@@ -90,7 +90,7 @@ espresense/rooms/+/telemetry     # Node status
 
 ### No Position Found
 - Ensure you have at least 3 nodes for basic positioning
-- Check that node maximum distance is set to 0
+- Check node maximum distance isn't cutting off fixes; raise it (or set 0 for no limit) if nodes are sparse
 - Ensure each node has a unique name
 
 ### Poor Accuracy

@@ -104,15 +104,15 @@ ESPresense and ESPresense Companion require MQTT to function. Here's two ways to
 
 ### MQTT Discovery
 - Enable MQTT Discovery ("auto-discovered") in your MQTT configuration
-- If disabled, you'll need to manually configure MQTT settings in the Companion's MQTT tab
+- If disabled, you'll need to manually configure MQTT settings in the `mqtt:` section of the Companion's `config.yaml`
 
 ### Node Configuration
-After installation, configure your ESPresense nodes by setting maximum distance to zero. To modify the maximum distance, send an MQTT message (in Home Assistant, Settings->MQtt->Configure, "Publish a packet"?) :
+Nodes report devices up to 16 m away by default, which suits most installs: with enough nodes, readings from further away add little. If a device can't get enough fixes (for example in a sparse setup), raise the limit or remove it by sending an MQTT message (in Home Assistant: Settings → Devices & services → MQTT → Configure, "Publish a packet"):
 ```text
 key: espresense/rooms/*/max_distance/set
-value: 0
+value: 0  # 0 for no limit, or your desired maximum in meters
 ```
-This ensures you get all distance readings without filtering.
+See [Maximum Distance](/companion/optimization#maximum-distance) for the trade-offs.
 
 ## Next Steps
 

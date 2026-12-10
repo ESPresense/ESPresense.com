@@ -67,8 +67,7 @@ Once the device reboots after flashing, it broadcasts its own Wi-Fi access point
    | **Room name** | A short room name like `Office`, `Kitchen`, `Living Room`. This is the room this node will represent. |
    | **Wi-Fi SSID** | Your home Wi-Fi network. The **Available Networks** dropdown shows what the node can see. Pick a 2.4 GHz network — the ESP32 can't see 5 GHz networks. |
    | **Wi-Fi Password** | Your Wi-Fi password. |
-   | **Server** | Your MQTT broker hostname. If you're running Mosquitto as an add-on inside Home Assistant, this is your Home Assistant hostname — most installations resolve to `homeassistant.local` over mDNS. |
-   | **Port** | `1883`. |
+   | **Server** | Your MQTT broker hostname (port 1883 is assumed; use `host:port` or an `mqtt://`/`mqtts://` URL for anything else). If you're running Mosquitto as an add-on inside Home Assistant, this is your Home Assistant hostname — most installations resolve to `homeassistant.local` over mDNS. |
    | **Username** / **Password** | Your MQTT broker credentials, if you set any. If you're using the Mosquitto add-on's default setup, this is the same as a Home Assistant user/password that has MQTT permission. |
 
    Leave every other field at its default for now.
@@ -78,7 +77,7 @@ Once the device reboots after flashing, it broadcasts its own Wi-Fi access point
 The full list of fields on this screen is documented in [Network configuration](/configuration/network) — come back to it if you need to change the room name later, set up an Ethernet PoE board, or change MQTT credentials.
 
 :::note
-MQTT credentials are sent in **plaintext** — ESPresense does not support TLS. Only use this on a trusted home network, and don't reuse a password you care about.
+With a plain hostname or `mqtt://` server, MQTT credentials are sent in **plaintext**. Only use that on a trusted home network, or use an `mqtts://` server for TLS.
 :::
 
 ## Step 3 — Confirm the node appeared in Home Assistant
@@ -87,7 +86,7 @@ If MQTT auto-discovery is enabled in Home Assistant (it is by default), the node
 
 1. In Home Assistant, go to **Settings → Devices & Services → MQTT**.
 2. Click **devices** at the bottom.
-3. You should see a new device named after the room you chose in Step 2 (`Office`, `Kitchen`, …). Its controls and diagnostics are listed in the [MQTT discovery inventory](/integrations/home-assistant/#mqtt-auto-discovery); the entities shown depend on your configuration and hardware.
+3. You should see a new device named after the room you chose in Step 2 (`ESPresense Office`, `ESPresense Kitchen`, …). Its controls and diagnostics are listed in the [MQTT discovery inventory](/integrations/home-assistant/#mqtt-auto-discovery); the entities shown depend on your configuration and hardware.
 
 If the device doesn't appear after about a minute:
 
@@ -103,9 +102,9 @@ Calibration matters because BLE devices broadcast at different power levels, and
 
 For your first node, do the minimum:
 
-1. Open the node's web UI: `http://<room-name>.local` (the slugified room name — `office.local`, `kitchen.local`). If mDNS doesn't resolve, use the IP address shown in Home Assistant's device page.
+1. Open the node's web UI at its IP address, shown in Home Assistant's device page. (The node registers the hostname `espresense-<room-name>`, e.g. `espresense-office`, with DHCP; it doesn't answer mDNS `.local` names.)
 2. Click **Settings**.
-3. Scroll to the **Calibration** section. Leave `RSSI adjustment for receiver` at `20` — that's the default for ESP32-S3 boards and compensates for the on-chip antenna.
+3. Scroll to the **Calibration** section. Leave the `Receiver offset` at its default of `0`.
 4. Leave `RSSI expected from a 0dBm transmitter at 1 meter` at `-65` and `Factor` at `2.7` for now. These defaults work for most environments.
 
 That's it for the first pass — the defaults are reasonable. Once you have more than one node, come back to [Calibration](/guides/calibration) and do the full per-node procedure so distances are consistent across rooms.
@@ -114,12 +113,12 @@ That's it for the first pass — the defaults are reasonable. Once you have more
 
 To track a specific Apple device reliably, you "enroll" it with ESPresense. Enrollment captures the device's **Identity Resolving Key (IRK)** so ESPresense can recognise the device even after its Bluetooth MAC rotates (which iOS does periodically for privacy).
 
-1. In the node's web UI, click **Devices**, or visit `http://<room-name>.local/ui/#/devices`.
-2. In the **Name** field at the top, type a stable name for your phone — for example `dans-iphone`. No spaces. This is the id Home Assistant will use.
-3. Click **Enroll**. The page shows a countdown — ESPresense is now advertising itself as a Bluetooth pairing target for the next ~2 minutes.
+1. In the node's web UI, click **Devices**, or visit `http://<node-ip>/devices`.
+2. Click **Enroll**. In the dialog, type a stable name for your phone — for example `dans-iphone` — and leave the device type and ID empty. The ID is generated from the name in lowercase with spaces turned into dashes (`Dan's iPhone` becomes `dans-iphone`). This ID is what Home Assistant will use.
+3. Click **Enroll** in the dialog. It shows a countdown — ESPresense is now advertising itself as a Bluetooth pairing target for the next ~2 minutes.
 4. On your iPhone or iPad, open **Settings → Bluetooth**. Wait a few seconds; a device called `ESPresense` appears in the list.
 5. Tap it. iOS asks if you want to pair — accept.
-6. The countdown on the ESPresense page stops. Your device now shows in the **Configured Devices** list with the name you chose.
+6. The countdown on the ESPresense page stops. Your device now shows in the **Devices** list with the name you chose.
 
 That's it — the IRK is captured and synced to every other ESPresense node on your MQTT broker, so you only have to do this once per phone, not once per room.
 
@@ -132,7 +131,7 @@ For **Android phones**, ESPresense relies on a beacon app emitting a stable iBea
 Auto-discovery handles the node. For per-device tracking, you tell Home Assistant which device IDs to follow with the `mqtt_room` integration.
 
 1. In Home Assistant, open **Settings → Devices & Services → Helpers** (or edit `configuration.yaml` directly).
-2. Add the following to `configuration.yaml`. Replace `dans-iphone` with the name you used in Step 5:
+2. Add the following to `configuration.yaml`. Replace `dans-iphone` with the ID from Step 5:
 
    ```yaml
    sensor:

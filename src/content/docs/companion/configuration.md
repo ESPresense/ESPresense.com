@@ -223,9 +223,12 @@ The penalty is: `weight = exp(-distance^2 / (2 * motion_sigma^2))`
 ```yaml
 optimization:
   enabled: true
-  interval_secs: 3600     # How often optimization runs, in seconds (default: 60)
-  optimizer: legacy       # legacy, global_absorption or per_node_absorption (default: legacy)
-  keep_snapshot_mins: 5   # How long to keep optimization snapshots (default: 5)
+  sample_interval_secs: 30         # How often a measurement snapshot is taken (default: 30)
+  training_window_mins: 30         # Rolling history kept for training and validation (default: 30)
+  optimization_interval_secs: 900  # How often proposals are evaluated and possibly applied (default: 900)
+  validation_fraction: 0.2         # Newest share of the history held out to validate proposals (default: 0.2)
+  minimum_improvement: 0           # How far a proposal's score must beat the current calibration's (default: 0)
+  optimizer: per_node_absorption   # The only mode; legacy and global_absorption were removed and fall back to it
   min_samples: 5          # Minimum measurements a result must be evaluated on before it's applied (default: 5)
   limits:                 # Defaults shown
     absorption_min: 2
@@ -238,7 +241,7 @@ optimization:
     correlation: 0.5      # Pearson correlation
     rmse: 0.5             # Normalized RMSE
 ```
-See [Optimization](/companion/optimization) for what each optimizer does.
+The older `interval_secs` and `keep_snapshot_mins` keys still work as fallbacks for `optimization_interval_secs` and `training_window_mins`. See [Optimization](/companion/optimization) for how optimization works.
 
 ### Locators
 Each enabled locator produces a candidate location, and Companion picks the most likely one. If none are enabled, it uses `nelder_mead` on every floor.

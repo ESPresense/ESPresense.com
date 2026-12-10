@@ -22,14 +22,15 @@ The configuration AP is named `espresense-<room>` (for example `espresense-a1b2c
 * **Wi-Fi Password** — WPA2 passphrase. Stored unencrypted on the device.
 * **Configuration AP Password** (`ap-password`, default empty) — WPA2 passphrase for the fallback configuration AP. Must be 8–63 characters; empty or shorter leaves the AP open.
 * **Seconds to wait for WiFi before captive portal** (`wifi_timeout`, default `60`s) — `-1` waits forever instead of falling back to the portal.
-* **Seconds to wait in captive portal before reboot** (`portal_timeout`, default `300`s).
+* **Seconds to wait in captive portal before reboot** (`portal_timeout`, default `300`s). Counted from boot, not from when the portal opens, so with the default `wifi_timeout` the portal is up for about 4 minutes.
 * **Ethernet Type** — select your Ethernet connection type if the board has an Ethernet PHY (Olimex POE, M5Stack PoE Atom, etc.). Leave blank for Wi-Fi-only nodes.
+* **NTP Host** (`ntp_host`, optional) — time server. Leave empty to use `pool.ntp.org` and `time.nist.gov`.
 
 ## MQTT Configuration
 
-* **Server** — MQTT broker hostname or IP (e.g. `mqtt.example.com`). **TLS is not supported**; the connection is plaintext.
-* **Port** — broker port (`mqtt_port`, default `1883`).
-* **Username** — optional. Because the link is unencrypted, credentials transit in plaintext — only use these on trusted networks.
+* **Server** (`mqtt_host`) — MQTT broker hostname or IP (e.g. `mqtt.example.com`, port 1883), or a URL: `mqtt://broker:1884` for another port, `mqtts://broker` for TLS on port 8883. Only `mqtt://` and `mqtts://` are supported. The separate port setting of older firmware is folded into this URL on upgrade.
+* **CA certificate** (`mqtt_ca`, optional) — used only for an `mqtts://` server. Paste the PEM of the CA that signed your broker's certificate (e.g. a self-signed Mosquitto); leave empty if it chains to a common public CA. The broker's certificate must name the host from the Server URL.
+* **Username** — optional. With a plain `mqtt://` server, credentials transit in plaintext — use `mqtts://` or only use these on trusted networks.
 * **Password** — optional.
 * **Send to discovery topic** (`discovery`, default on) — publish Home Assistant MQTT-discovery payloads on connect.
 * **Home Assistant discovery topic prefix** (`discovery_prefix`, default `homeassistant`) — only change if your HA install uses a non-default prefix.
@@ -49,4 +50,4 @@ For scanning, counting, filtering, and calibration options, see [Settings](/conf
 
 ---
 
-*Last verified against firmware source [`main` @ `8f9306f`](https://github.com/ESPresense/ESPresense/commit/8f9306f) on 2026-11-10.*
+*Last verified against firmware source [`main` @ `9f982a7`](https://github.com/ESPresense/ESPresense/commit/9f982a7) on 2026-12-09.*

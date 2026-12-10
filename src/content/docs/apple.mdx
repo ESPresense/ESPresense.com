@@ -18,8 +18,8 @@ Note: Some iOS devices do not emit a beacon while the phone screen is off if the
 
 ### iPhone / iPad
 
-- Navigate to the ESPresense devices page in your browser: `http://<ip>/ui/#/devices`.
-- Enter a name for your device in the name field and click the `Enroll` button. You have **2 minutes** before the enrollment window closes.
+- Navigate to the ESPresense devices page in your browser: `http://<ip>/devices`.
+- Click the `Enroll` button, enter a name for your device in the dialog, and click `Enroll` again. You have **2 minutes** before the enrollment window closes.
 - On your iPhone or iPad, go to `Settings` → `Bluetooth`. You'll see a new `ESPresense` device.
 - Tap the bluetooth device named `ESPresense` and accept the request to pair securely.
 - The Enroll prompt should stop automatically, indicating the key has been obtained and added to the MQTT topic `espresense/settings`.
@@ -28,8 +28,8 @@ Note: Some iOS devices do not emit a beacon while the phone screen is off if the
 
 The watch pairs directly from its own Bluetooth settings — no companion app on the watch and no helper on the phone. The previous `BluetoothLE` / Bluetooth Terminal walkthrough is no longer needed on current firmware.
 
-- Navigate to the ESPresense devices page in your browser: `http://<ip>/ui/#/devices`.
-- Enter a name for your device in the name field and click the `Enroll` button. You have **2 minutes** before the enrollment window closes.
+- Navigate to the ESPresense devices page in your browser: `http://<ip>/devices`.
+- Click the `Enroll` button, enter a name for your device in the dialog, and click `Enroll` again. You have **2 minutes** before the enrollment window closes.
 - On your **Apple Watch**, open `Settings` → `Bluetooth`.
 - Wait for an `ESPresense` device to appear (it advertises as a Heart Rate Monitor; some watchOS versions surface it under a "Health Devices" subhead).
 - Tap `ESPresense` and accept the pair request.

@@ -1,6 +1,6 @@
 ---
 title: Calibration
-description: How to calibrate ESPresense nodes — RSSI@1m, Absorption, and Rx Adj RSSI — with failure-mode triage from real Discussions threads.
+description: How to calibrate ESPresense nodes — RSSI@1m, Absorption, and the receiver offset — with failure-mode triage from real Discussions threads.
 sidebar:
   order: 1
 ---
@@ -15,7 +15,7 @@ If distances feel wrong, nearest-node decisions flip, or your tracked devices re
 
 | Symptom | Setting that usually fixes it |
 |---|---|
-| Same beacon at the same spot reads very different distances on different nodes | **Rx Adj RSSI** (per-node offset) |
+| Same beacon at the same spot reads very different distances on different nodes | **Receiver offset** (`rx_offset_rssi`, per-node) |
 | All nodes agree, but distances are wrong at the far end of the house | **Absorption Factor** (walls/attenuation) |
 | Distance is wrong at 1 m — "I'm right next to it and it says 3 m" | **RSSI@1m** for that beacon type, or fix the beacon's broadcast power |
 | Distances jitter, occasionally jump 5–10 m | Antenna placement, metal enclosure, or 2.4 GHz interference — **not a calibration setting** |
@@ -28,10 +28,10 @@ Source: canonical pin [#2323 "Calibration — start here"](https://github.com/ES
 
 You need: a beacon transmitting at **exactly 0 dBm** (a known-good iBeacon or Eddystone tag with calibrated tx power), a tape measure, and access to the **Settings** page of each node's web UI.
 
-1. **Pick one reference node** in an open area, away from walls and metal. Leave its **Rx Adj RSSI** at `0`. Every other node gets calibrated against this one.
+1. **Pick one reference node** in an open area, away from walls and metal. Leave its **receiver offset** at `0`. Every other node gets calibrated against this one.
 2. **Place the beacon exactly 1 m from the reference node.** Watch the average RSSI for that beacon on the reference node's Settings page. Record it.
 3. **Enter that value** as **RSSI expected from a 0 dBm transmitter at 1 m** on **every node**. This is the global reference, not per-node.
-4. **For each other node**, put the same beacon at the same distance and compare to the reference node's reading. If it reads stronger (less negative), set a **positive** Rx Adj RSSI of the difference; if weaker, a **negative** one. The node subtracts it from every reading. Adjust until both nodes report approximately the same RSSI for the beacon.
+4. **For each other node**, put the same beacon at the same distance and compare to the reference node's reading. If it reads weaker (more negative), set a **positive** receiver offset of the difference; if stronger, a **negative** one. The node adds it to every reading. Adjust until both nodes report approximately the same RSSI for the beacon.
 5. **Move the beacon several meters through the kind of walls you actually have.** Adjust **Absorption Factor** (typical range `2.5`–`3.5`) until the reported *distance* matches reality. Beyond 1 m, higher absorption means a shorter reported distance for the same RSSI.
 6. **Verify at a second location.** Don't tune to one spot — it will overfit.
 
@@ -47,12 +47,12 @@ If you prefer MQTT to the web UI, every calibration setting accepts a `…/set` 
 
 ```text
 espresense/rooms/livingroom/ref_rssi/set       -65    # RSSI@1m (int, dB)
-espresense/rooms/livingroom/rx_adj_rssi/set    -3     # per-node offset (int, dB)
+espresense/rooms/livingroom/rx_offset_rssi/set 3      # per-node offset, added (int, dB)
 espresense/rooms/livingroom/absorption/set     2.8    # absorption factor (float, 1.0–5.0)
 espresense/rooms/livingroom/forget_ms/set      300000 # forget unseen devices after (ms)
 ```
 
-The settings are retained on the device and survive reboot. Values published unretained on `espresense/rooms/+/<key>` (no `/set`) are status only — don't write there.
+The settings are retained on the device and survive reboot. Values the node publishes on `espresense/rooms/+/<key>` (no `/set`) are status only — don't write there.
 
 ## The settings, in detail
 
@@ -75,20 +75,20 @@ The path-loss exponent. Higher numbers assume more attenuation, so the same drop
 - 1 m thick stone (yes, a real user case from [#1817](https://github.com/ESPresense/ESPresense/discussions/1817)): higher; consider adding more nodes instead.
 - MQTT key: `absorption`.
 
-### RSSI adjustment for receiver
+### Receiver offset
 
-An offset (in dB) **subtracted** from *every* RSSI reading from this specific node. Different ESP32 boards, antennas, and even USB cables can shift readings by several dB; this normalizes them so trilateration is fair across mixed hardware.
+An offset (in dB) **added** to *every* RSSI reading from this specific node. Different ESP32 boards, antennas, and even USB cables can shift readings by several dB; this normalizes them so trilateration is fair across mixed hardware.
 
 - Reference node: leave at `0`.
-- Stronger-reading node (RSSI is less negative than reference): set **positive**. A node reading -60 where the reference reads -65 needs `5`.
-- Weaker-reading node: set **negative**. A node reading -70 there needs `-5`.
-- ESP32-S3 nodes default to `20` unless you set a value.
+- Weaker-reading node (RSSI is more negative than reference): set **positive**. A node reading -70 where the reference reads -65 needs `5`.
+- Stronger-reading node: set **negative**. A node reading -60 there needs `-5`.
+- The default is `0` on every chip. v4's `rx_adj_rssi` was subtracted (and defaulted to `20` on ESP32-S3); v5 converts it to `rx_offset_rssi` with the sign flipped on first boot, so distances don't change.
 - Because it's a constant offset, it doesn't change relative motion *within* a single room — but it keeps multi-room decisions consistent.
-- MQTT key: `rx_adj_rssi`.
+- MQTT key: `rx_offset_rssi`. `rx_adj_rssi` is still accepted as a deprecated alias (stored negated).
 
 ### Forget beacon if not seen for (in milliseconds)
 
-How long a MAC address stays in the internal tracking list after the last advertisement. Default: `300000` (5 minutes). Shorter values remove stale devices faster but cause re-add churn for devices that broadcast intermittently. MQTT key: `forget_ms`.
+How long a MAC address stays in the internal tracking list after the last advertisement. Default: `150000` (2.5 minutes). Shorter values remove stale devices faster but cause re-add churn for devices that broadcast intermittently. MQTT key: `forget_ms`.
 
 ## Failure modes (and where they came from)
 
@@ -107,7 +107,7 @@ User [@scargill](https://github.com/scargill) in [#1687](https://github.com/ESPr
 **Fix:**
 
 - Add a node closer to the office, don't push existing nodes harder.
-- Use **Rx Adj RSSI** to compensate if a specific node has a known-weak antenna (a negative value).
+- Use the **receiver offset** to compensate if a specific node has a known-weak antenna (a positive value).
 - Increase **Forget beacon if not seen for** so an unseen-but-recent device isn't dropped between advertisements.
 - Tune the "away" detection window in Home Assistant, not in firmware — that's where the flap actually shows up.
 
@@ -123,13 +123,14 @@ Most-upvoted Q&A is user [@Erwinsmith101](https://github.com/Erwinsmith101)'s [#
 
 ## The easy path: let Companion auto-calibrate
 
-If you're running [ESPresense-Companion](https://github.com/ESPresense/ESPresense-companion) with a floorplan, hand calibration is mostly optional. Companion sends optimization beacons between nodes, compares measured vs. expected distances against your floorplan, and adjusts **Rx Adj RSSI** and **Absorption** automatically.
+If you're running [ESPresense-Companion](https://github.com/ESPresense/ESPresense-companion) with a floorplan, hand calibration is mostly optional. Companion sends optimization beacons between nodes, compares measured vs. expected distances against your floorplan, and adjusts **Rx Adj RSSI** (Companion's name for the receiver offset; it writes `rx_offset_rssi` to v5 nodes) and **Absorption** automatically.
 
 Requirements:
 
 - Node coordinates on the floorplan are correct (measure with a tape, don't eyeball — even 50 cm matters).
 - At least three nodes that can hear each other.
 - Auto-optimization enabled in the Companion config.
+- Companion v2.4.1 or later for v5 nodes. Older versions can't see the receiver offset and will calibrate a node with a non-zero offset wrongly.
 
 Results show up on the **Calibration** page in the Companion UI, where you can also reset them across all nodes. Full details: [Companion → Optimization](/companion/optimization).
 
@@ -163,6 +164,6 @@ Faster turnaround for back-and-forth: [Discord](https://discord.gg/jbqmn7V6n6).
 ## Reference
 
 - Settings page → [Calibration section](/configuration/settings#calibration)
-- Per-device firmware constants: [`src/rssi.h`](https://github.com/ESPresense/ESPresense/blob/main/src/rssi.h)
+- Per-device firmware constants: [`main/rssi.h`](https://github.com/ESPresense/ESPresense/blob/main/main/rssi.h)
 - Companion auto-optimization: [Companion → Optimization](/companion/optimization)
 - Canonical pin (maintained reference): [#2323 "Calibration — start here"](https://github.com/ESPresense/ESPresense/discussions/2323)

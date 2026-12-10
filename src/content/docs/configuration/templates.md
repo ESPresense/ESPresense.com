@@ -44,4 +44,4 @@ An add-on with its own connector, like a HAT on an M5StickC, is the exception. I
 
 ## Sharing your board
 
-**Export as template** on the Templates page saves `espresense-template.json`. It holds the Hardware page settings and Ethernet type, and only values that differ from the defaults. Room, WiFi, MQTT and scanning settings are never exported, so the file is safe to share. It leaves out `name`, so add the board's name before you share it.
+**Export as template** on the Templates page saves `<board>-template.json`, with anything other than letters, digits, `_`, `.` and `-` turned into `-` (so `M5Stack NanoC6` saves `M5Stack-NanoC6-template.json`; `espresense-template.json` when **Board** is empty). It holds the Hardware page settings and Ethernet type, and only values that differ from the defaults, plus the node's `chip`, `firmware` and (when the build sets one) `version`. Room, WiFi, MQTT and scanning settings are never exported, so the file is safe to share. `name` is filled in from **Board** when it's set; otherwise add the board's name before you share it.
