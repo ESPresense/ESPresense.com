@@ -35,7 +35,7 @@ If your device is **not** in the table, start at [/devices](/devices) for the kn
 
 The settled path is to put the firmware in enrollment mode and pair the phone over BLE. The phone exchanges its IRK during the secure pairing handshake; the firmware reads it from the BLE bond store and publishes a retained config to MQTT.
 
-1. Open `http://<node-ip>/ui/#/devices` on the same network as the node.
+1. Open `http://<node-ip>/devices` on the same network as the node.
 2. Type a friendly name (e.g., `dt-phone`) in the **Enroll** field and click **Enroll**. The node starts advertising a Heart Rate Monitor service named `ESPresense` for 120 seconds.
 3. On the iPhone: **Settings → Bluetooth**. Tap the new `ESPresense` entry and accept the secure pairing prompt.
 4. The enroll prompt clears automatically. The firmware publishes:
@@ -74,7 +74,7 @@ If you hit this, the IRK enrollment is not the problem. Add an Apple Watch on th
 
 The settled path is identical to the iPhone path: put the firmware in enrollment mode, then pair from the watch.
 
-1. Open `http://<node-ip>/ui/#/devices` on the same network as the node.
+1. Open `http://<node-ip>/devices` on the same network as the node.
 2. Type a friendly name (e.g., `dt-watch`) in the **Enroll** field and click **Enroll**. The node starts advertising a Heart Rate Monitor service named `ESPresense` for 120 seconds.
 3. On the **Apple Watch**, open **Settings → Bluetooth**. Wait for `ESPresense` to appear (some watchOS versions surface it under "Health Devices") and tap it. Accept the pair request.
 4. The Enroll prompt clears automatically. The firmware publishes:
@@ -204,11 +204,11 @@ Beacon Scope (standalone Android app, [Play Store](https://play.google.com/store
 These devices keep a static BLE MAC and fingerprint as `mifit:<mac>`. The catch is they don't pair to ESPresense — you have to flip them to broadcast and then write the config to MQTT yourself.
 
 1. **In the Zepp / Mi Fitness app:** Profile → watch/band → **Bluetooth visibility** (also labeled "Discoverable" on some models): **on**. Without this, the watch only talks to a paired phone and ESPresense never sees it.
-2. **Find the fingerprint.** Open `http://<node-ip>/ui/#/devices` and look for a `mifit:<mac>` entry that appears when the watch is nearby.
+2. **Find the fingerprint.** Open `http://<node-ip>/devices` and look for a `mifit:<mac>` entry that appears when the watch is nearby.
 3. **Publish a retained config** to MQTT:
 
    ```text
-   espresense/settings/mifit:<aa:bb:cc:dd:ee:ff>/config   (retained)
+   espresense/settings/mifit:<aabbccddeeff>/config   (retained)
    {"id": "amazfit-balance", "name": "Amazfit Balance"}
    ```
 
@@ -224,7 +224,7 @@ The UI Enroll button captures an IRK from a secure-pairing handshake. Mi Band / 
 
 Whatever path got you here, the device should now show up under its friendly name at:
 
-- `http://<node-ip>/ui/#/devices` (per-node view)
+- `http://<node-ip>/devices` (per-node view)
 - `espresense/devices/<id>/<room>` MQTT topic (RSSI + distance per node)
 - Companion's device list, if you run it
 

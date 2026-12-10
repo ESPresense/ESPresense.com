@@ -11,7 +11,6 @@ addon:
       BMP280_I2c: "0x77"
     BMP180:
       BMP180_I2c_Bus: 1
-      BMP180_I2c: "0x77"
 ---
 
 import AddonPage from '../../../components/AddonPage.astro';
@@ -38,7 +37,7 @@ Publishes `bmp280_temperature` and `bmp280_pressure`. If nothing shows up, try `
 
 <AddonPage part="template" variant="BMP180" />
 
-Publishes `bmp180_temperature` and `bmp180_pressure`. The BMP180 is always at 0x77.
+Publishes `bmp180_temperature` and `bmp180_pressure`. The BMP180 is always at 0x77, so it has no address setting; the bus setting alone turns it on, which needs firmware v5.0.0b5 or newer ([ESPresense#2586](https://github.com/ESPresense/ESPresense/pull/2586)). On older firmware, also set the 0x77 address on the Hardware page.
 
 ## Notes
 

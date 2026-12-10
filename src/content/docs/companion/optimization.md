@@ -24,41 +24,37 @@ value: 0  # 0 for no limit, or your desired maximum in meters
 
 ### Automatic Node Optimization
 
-ESPresense Companion automatically optimizes node settings by sending out iBeacons that are received by other nodes. By comparing measured distances versus calculated distances (based on the floor plan), it adjusts node settings to minimize errors.
+ESPresense Companion automatically optimizes node settings using the iBeacons each node sends out, as received by the other nodes. By comparing measured distances versus calculated distances (based on the floor plan), it adjusts node settings to minimize errors.
 
 #### How it Works
 
 1. When optimization is enabled, the system:
-   - Takes 3 optimization snapshots at configured intervals
-   - Establishes a baseline error measurement
-   - Runs continuously at the configured interval (default: every 60 seconds)
+   - Takes a measurement snapshot every `sample_interval_secs` (default: every 30 seconds)
+   - Keeps a rolling history of `training_window_mins` (default: 30 minutes)
+   - Waits until the history spans half the training window before evaluating anything
 
-2. For each optimization run:
-   - Takes a new snapshot
-   - Runs multiple optimization algorithms
-   - Each algorithm attempts to find better settings
-   - If new settings result in less error, they are applied to the nodes
-   - If settings result in worse error, they are discarded
+2. Every `optimization_interval_secs` (default: every 900 seconds):
+   - Fits new settings on the older part of the history
+   - Holds out the newest `validation_fraction` (default: 0.2) of the history and scores the new settings and the current ones on it
+   - If the new settings score better, they are applied to the nodes
+   - If not, they are discarded
 
-#### Optimizers
-`optimization.optimizer` picks which optimizers run:
+#### Optimizer
+`per_node_absorption` is the only optimizer: it fits each node's own absorption and RxAdjRssi, plus each node's TxRefRssi, together. The `legacy` and `global_absorption` modes were removed; a config that still names one of them uses `per_node_absorption` and logs a warning.
 
-| `optimizer` | What it fits |
-|---|---|
-| `legacy` (default) | Four separate optimizers: RxAdjRssi, Absorption Avg, Absorption Error and Isotonic Regression. Each can update node settings on its own if it finds an improvement. |
-| `global_absorption` | One absorption value shared by every node, plus each node's RxAdjRssi and TxRefRssi, fitted together |
-| `per_node_absorption` | Each node's own absorption and RxAdjRssi, plus each node's TxRefRssi, fitted together |
-
-A result is only applied if it was evaluated on at least `min_samples` measurements (default 5). Candidates are scored by Pearson correlation and normalized RMSE, weighted by `weights.correlation` and `weights.rmse` (0.5 each by default).
+A result is only applied if it was evaluated on at least `min_samples` measurements (default 5). Candidates are scored by Pearson correlation and normalized RMSE (of the implied distance, in meters), weighted by `weights.correlation` and `weights.rmse` (0.5 each by default).
 
 #### Default Configuration
 
 ```yaml
 optimization:
   enabled: false
-  interval_secs: 60
-  optimizer: legacy
-  keep_snapshot_mins: 5
+  sample_interval_secs: 30
+  training_window_mins: 30
+  optimization_interval_secs: 900
+  validation_fraction: 0.2
+  minimum_improvement: 0
+  optimizer: per_node_absorption
   min_samples: 5
   limits:
     absorption_min: 2

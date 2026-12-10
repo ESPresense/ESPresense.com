@@ -24,10 +24,13 @@ The base URL is `http://<node-ip>` or `http://<node-hostname>.local` (mDNS, when
 | `POST` | `/json/template` | Validate or import a board settings template. |
 | `POST` | `/json/configs` | Add or update an enrolled device config. |
 | `DELETE` | `/json/configs?id=<id>` | Remove an enrolled device config by id. |
+| `GET` | `/wifi/main`, `/wifi/extras`, `/wifi/hardware` | Settings behind the Network, Settings and Hardware pages: `values`, `defaults` and the usable `pins`. |
+| `POST` | `/wifi/main`, `/wifi/extras`, `/wifi/hardware` | Save settings (form-encoded `key=value`). Only the keys sent change; most take effect after a restart. |
+| `GET` | `/wifi/scan` | Wi-Fi networks in range (`{"networks":{"<ssid>":<rssi>}}`). Blocks the radio while it scans. |
 | `POST` | `/restart` *(or `/reboot`)* | Restart the node. |
 | WebSocket | `/ws` | Live state stream (room name, enrollment status). Used by the web UI. |
 
-The static web UI (Svelte / SvelteKit) is served from `/` and its sub-paths (`/ui/...`) — those are not part of the REST surface.
+The static web UI (Svelte / SvelteKit) is served from `/` and its page paths (`/devices`, `/fingerprints`, `/network`, `/settings`, `/hardware`, `/templates`, plus assets under `/app/...`) — those are not part of the REST surface.
 
 ## `GET /json`
 
@@ -43,7 +46,7 @@ curl http://kitchen.local/json
 }
 ```
 
-`ver` and `firm` are present when the build set the `VERSION` and `FIRMWARE` macros (which the released artifacts always do; manual local builds may omit them).
+`board` is included when the node has a **Board** name (set by applying a [template](/configuration/templates)). `ver` and `firm` are present when the build set the `VERSION` and `FIRMWARE` macros (which the released artifacts always do; manual local builds may omit them).
 
 ## `GET /json/devices`
 
@@ -70,7 +73,7 @@ curl http://kitchen.local/json/devices
 }
 ```
 
-Each entry is one currently-tracked BLE fingerprint. The full shape is what `BleFingerprint::fill()` emits — id, friendly name (if known), MAC, computed distance in meters, last-seen RSSI, calibrated RSSI@1m, and signal-source flags.
+Each entry is one currently-tracked BLE fingerprint. The full shape is what `BleFingerprint::fill()` emits — `mac`, `id`, `name` (if known), `rssi@1m`, `rssi` (smoothed, with the node's `rx_offset_rssi` applied), `rawRssi` (the same smoothed value before the offset), `rssiVar`, `distance` (m) and its variance `var`, `close` (when near), `int` (average advertisement interval, ms), and sensor readings (`mV`, `batt`, `lowBatt`, `temp`, `rh`) when the device broadcasts them.
 
 Add `?showAll=1` to include fingerprints that are normally invisible. With this parameter, entries that are normally visible have `"vis": true`; invisible entries do not have the `vis` field. The presence of `showAll` enables this behavior, regardless of its value.
 

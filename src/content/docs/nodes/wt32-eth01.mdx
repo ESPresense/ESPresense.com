@@ -55,7 +55,7 @@ Pin data comes from the vendor's docs and schematics and hasn't been checked on 
 - There's no user LED or button. LED3/LED4 follow IO5/IO17 serial traffic.
 - I2C is off by default. For a sensor, SDA 33 / SCL 32 is the pair known to work alongside Ethernet.
 - GPIO 18, 19, 21, 22, 23, 25, 26 and 27 belong to Ethernet (RMII and MDIO/MDC). Don't put sensors on them. GPIO 0 and 16 too. GPIO 2 and 12 are strapping pins.
-- The **WT32-ETH01 EVO** (ESP32-C3 + DM9051) is a different board and isn't supported ([#2400](https://github.com/ESPresense/ESPresense/issues/2400)).
+- The **WT32-ETH01 EVO** (ESP32-C3 + DM9051) is a different board and doesn't use this template. From v5.0.0b10 the `esp32c3` build supports it as **WT32-ETH01 EVO (DM9051)** (`eth` 15), not yet tested on hardware ([#2400](https://github.com/ESPresense/ESPresense/issues/2400)).
 
 ## Sources
 

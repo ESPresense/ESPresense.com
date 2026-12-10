@@ -45,7 +45,7 @@ espresense/rooms/study/name          Study
 espresense/rooms/study/max_distance  16.0
 espresense/rooms/study/absorption    2.7
 espresense/rooms/study/tx_ref_rssi   -59
-espresense/rooms/study/rx_adj_rssi   0
+espresense/rooms/study/rx_offset_rssi 0
 espresense/rooms/study/query
 espresense/rooms/study/include       apple:aaaayyyy iBeacon:232323
 espresense/rooms/study/exclude       sonos:xxxx sonos:yyyy
@@ -81,13 +81,14 @@ mosquitto_pub -h homeassistant.local -u <username> -P <password> \
 
 | Setting | Type | Default | Description |
 |---|---|---|---|
-| `max_distance` | float (0–100) | `16.0` | Maximum distance (m) to report. Devices computed beyond this are dropped. |
+| `max_distance` | float (0–100) | `16` | Maximum distance (m) to report. Devices computed beyond this are dropped; `0` = no limit. Stored (and named in the web UI / templates) as `max_dist`. |
 | `absorption` | float (1–5) | `2.7` | Environmental absorption / path-loss factor. Higher = signal attenuates faster. |
-| `skip_distance` | float (0–10) | `0.5` | Report immediately if the beacon has moved more than this (m). |
+| `skip_distance` | float (0–10) | `0.5` | Report immediately if the beacon has moved more than this (m). Stored as `skip_dist`. |
 | `skip_ms` | integer (0–3000000) | `5000` | Skip reporting if the message is younger than this (ms). Reduces MQTT chatter. |
 | `max_divisor` | integer (2–10) | `10` | Maximum divisor for the report interval. Larger movements divide `skip_ms` to report sooner. |
-| `forget_ms` | integer (0–3000000) | `150000` | Forget (drop) a fingerprint if not seen for this long (ms). **Boot only** — not in the `Command()` dispatcher; writes to `<room>/forget_ms/set` are ignored. Set in the captive portal / Settings page and reboot. |
-| `max_fingerprints` | integer (16–2048) | `100` (`200` on ESP32-S3/C3/C6) | Maximum number of tracked BLE fingerprints. **Boot only.** |
+| `forget_ms` | integer (0–3000000) | `150000` | Forget (drop) a fingerprint if not seen for this long (ms). |
+| `rssi_window_ms` | integer (100–60000) | `15000` | RSSI smoothing window (ms). Lower responds faster but is noisier. |
+| `max_fingerprints` | integer (16–2048) | `45` (`150` on ESP32-S3, `100` on ESP32-C3, `200` on ESP32-C6) | Maximum number of tracked BLE fingerprints. **Boot only** — no `/set` handler; set it on the Settings page. |
 
 ### Calibration (RSSI)
 
@@ -95,7 +96,7 @@ mosquitto_pub -h homeassistant.local -u <username> -P <password> \
 |---|---|---|---|
 | `ref_rssi` | integer (-100 to 100) | `-65` | RSSI expected from a 0 dBm transmitter at 1 m. **Not** used for iBeacon / Eddystone (those carry their own calibrated RSSI). |
 | `tx_ref_rssi` | integer (-100 to 0) | `-59` | RSSI expected from this node's iBeacon transmit power at 1 m. |
-| `rx_adj_rssi` | integer (-100 to 100) | `0`* | Per-node receive RSSI adjustment. Use only when this board has a known-weak (or known-strong) antenna. <br>*Default `20` on bare ESP32-S3 builds; `0` on M5STICK and M5ATOM (even when S3-based — those board defines are matched before `ESP32S3` in `include/defaults.h:79-95`) and `0` on every other variant. |
+| `rx_offset_rssi` | integer (-100 to 100) | `0` | Per-node receiver offset in dB, **added** to every reading: `+5` if this node reads 5 dB weak, `-5` if strong. Replaces v4's `rx_adj_rssi` (which was subtracted); `rx_adj_rssi/set` is still accepted as a deprecated alias and stored negated. |
 
 See [Calibration](/guides/calibration) for the full procedure.
 
@@ -108,21 +109,18 @@ See [Calibration](/guides/calibration) for the full procedure.
 | `known_macs` | string | `""` | Whitespace-separated BLE MACs (no colons, lowercase) treated as stable ids. Useful for devices that advertise a random-but-static MAC. Published as `known:<mac>`. |
 | `known_irks` | string | `""` | Whitespace-separated 32-hex-character IRKs for resolving Apple random-resolvable MACs into a stable id. See [Apple devices](/apple) for how to extract them. |
 | `query` | string | `""` | Whitespace-separated id prefixes to **actively connect** to over BLE and ask for Room Assistant / model / name characteristics. Example: `flora:` for Mi Flora plant sensors. |
-| `requery_ms` | integer seconds (30–3600) | `300` | How often to re-issue active queries against matched devices. **Boot only.** |
-| `connect_all` | ON / OFF | `OFF` | Allow active BLE connections to **every** device, bypassing the `query` filter. Intended for advanced debugging only — connecting to everything is expensive and can starve the scanner. |
+| `requery_ms` | integer | `300` s | How often to re-issue active queries against matched devices. Stored and shown in the web UI in seconds (30–3600), but the `requery_ms/set` payload is in **milliseconds** (e.g. `300000`). |
 
 ### Counting
 
 The count feature publishes a sensor with the number of unique devices currently within the count window. Useful when you can't fingerprint individuals but the population count itself is informative (e.g. `exp:20` COVID exposure apps, generic `apple:`).
 
-Only `count_ids` is live-settable over MQTT. The three hysteresis knobs are read once at boot — set them in the captive portal / Settings page and reboot.
-
 | Setting | Type | Default | Description |
 |---|---|---|---|
 | `count_ids` | string | `""` | Whitespace-separated id prefixes to count. |
-| `count_enter` | float (0–100) | `2.0` | Start counting a device once it's closer than this (m). **Boot only.** |
-| `count_exit` | float (0–100) | `4.0` | Stop counting once it's farther than this (m). Higher than `count_enter` creates hysteresis to prevent flapping. **Boot only.** |
-| `count_ms` | integer ms (0–3000000) | `10000` | Stop counting a device if its last advertisement is older than this. **Boot only.** |
+| `count_enter` | float (0–100) | `2.0` | Start counting a device once it's closer than this (m). |
+| `count_exit` | float (0–100) | `4.0` | Stop counting once it's farther than this (m). Higher than `count_enter` creates hysteresis to prevent flapping. |
+| `count_ms` | integer ms (0–3000000) | `10000` | Stop counting a device if its last advertisement is older than this. |
 
 ### Network / MQTT
 
@@ -135,8 +133,9 @@ These are configured at boot (over the captive portal / Network page) and **cann
 | `ap-password` | string | (empty) | Password for the fallback configuration AP. 8–63 characters for WPA2; empty or shorter leaves the AP open. **UI only** — not settable over MQTT. |
 | `wifi_timeout` | integer seconds | `60` | Seconds to wait for Wi-Fi before falling back to the captive portal. `-1` = wait forever. |
 | `portal_timeout` | integer seconds | `300` | Seconds to keep the captive portal up before rebooting and retrying Wi-Fi. |
-| `mqtt_host` | string | (build default) | MQTT broker hostname or IP. SSL is not supported. |
-| `mqtt_port` | integer | `1883` | MQTT broker port. |
+| `mqtt_host` | string | (build default) | MQTT broker: a hostname or IP (port 1883), `host:port`, or a URL — `mqtt://host[:port]`, or `mqtts://host[:port]` for TLS (port 8883 by default). Replaces v4's separate `mqtt_port`, which is folded in on upgrade. Can be changed over MQTT with `<room>/mqtt-url/set` (see [Commands](#commands)). |
+| `mqtt_user` / `mqtt_pass` | string | (empty) | Broker credentials. **UI only.** |
+| `mqtt_ca` | PEM text | (empty) | CA certificate for an `mqtts://` broker. Empty = the built-in public CA bundle. |
 | `discovery` | checkbox | `ON` | Publish Home Assistant MQTT-discovery payloads on connect. |
 | `discovery_prefix` | string | `homeassistant` | Home Assistant discovery prefix. Only change if your HA install uses a non-default prefix. |
 | `pub_tele` | checkbox | `ON` | Publish to `<room>/telemetry` (uptime, free heap, scan counters, etc.). |
@@ -157,7 +156,8 @@ These are configured at boot (over the captive portal / Network page) and **cann
 |---|---|---|
 | `<room>/restart/set` *(or `reboot/set`)* | (any) | Restart the node immediately. |
 | `<room>/update/set` | `http(s)://...` or any non-URL value | With a URL: fetch firmware from that URL and reboot. With any non-empty value that doesn't start with `http` (e.g. `PRESS`): reboot and update from the built-in release URL. |
-| `<room>/name/set` | string | Rename the room. Slugified to form the device id. Empty payload resets to the MAC. |
+| `<room>/name/set` | string | Rename the room (saved; takes effect after a restart). Slugified to form the device id. Empty payload resets to the MAC. |
+| `<room>/mqtt-url/set` | `mqtt://…` or `mqtts://…` URL | Save a new broker URL and restart. Works on the `*` room, so one retained publish moves the fleet; the URL already in use is ignored, so a retained message doesn't cause a restart loop. Non-URL values and other schemes are refused. |
 | `<room>/enroll/set` | `id\|name` or `name` or `PRESS` | Enter BLE enrollment mode for 2 minutes. See [Apple devices → Enrollment](/apple/#enrollment-easiest). |
 | `<room>/cancelEnroll/set` | (any) | Leave enrollment mode immediately. |
 
@@ -177,7 +177,7 @@ All topics under `espresense/rooms/<room>/...` are retained unless noted.
 
 Republished retained when the node comes back online so a fresh subscriber sees the current values:
 
-`max_distance`, `absorption`, `tx_ref_rssi`, `rx_adj_rssi`, `query`, `include`, `exclude`, `known_macs`, `known_irks`, `count_ids`, plus updater state (`auto_update`, `prerelease`, `arduino_ota`) and the last update failure (`update_error`).
+`max_distance`, `absorption`, `tx_ref_rssi`, `rx_offset_rssi`, `query`, `include`, `exclude`, `known_macs`, `known_irks`, `count_ids`, plus updater state (`auto_update`, `prerelease`, `arduino_ota`) and the last update failure (`update_error`). An empty retained `rx_adj_rssi` is also published, to clear the value older firmware left behind.
 
 ### Inputs and outputs
 
@@ -252,7 +252,7 @@ mosquitto_pub -h homeassistant.local -u <username> -P <password> \
 
 ```bash
 mosquitto_pub -h homeassistant.local -u <username> -P <password> \
-  -t "espresense/rooms/kitchen/rx_adj_rssi/set" -m "10"
+  -t "espresense/rooms/kitchen/rx_offset_rssi/set" -m "10"
 ```
 
 ### Start enrollment for a new device
@@ -281,4 +281,4 @@ Accepted JSON keys: `state` (`ON`/`OFF`), `brightness` (0–255), `color.r`/`g`/
 
 ---
 
-*Last verified against firmware v4.0.6 (`main` @ d9a1765, 2026-05-10).*
+*Last verified against firmware source (`main` @ 9f982a7, 2026-12-09).*

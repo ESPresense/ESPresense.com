@@ -24,9 +24,9 @@ You should see output similar to the following:
 ```text
 --- Miniterm on /dev/cu.usbserial-39522517AB  115200,8,N,1 ---
 --- Quit: Ctrl+C | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H ---
-0 New   | MAC: 67dc0c979510, ID: apple:0c0e:26
-0 New   | MAC: 14dc290e58f2, ID: apple:0a01:5
-1 Close | MAC: 4277f2521053, ID: apple:1007:11-12
+0 New    | 67dc0c979510 | apple:0c0e:26                                             -71.0dBm
+0 New    | 14dc290e58f2 | apple:0a01:5                                              -84.0dBm
+1 Close  | 4277f2521053 | apple:1007:11-12                                          -52.0dBm
 ```
 
 The `Close` message will show which devices are under half a meter away. Once you move the device > 1m you will see a `Left` message.

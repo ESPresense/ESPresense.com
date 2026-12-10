@@ -13,7 +13,7 @@ Reasons to use this over other solutions:
 * IRK-based enrollment of Apple devices to passively locate them uniquely, even with private random addresses
 * Home Assistant MQTT Discovery for easy HA configuration
 * Auto-updates by downloading GitHub-released binaries (optional, with a preference to disable if desired)
-* Filters measured distance with both a median pre-filter and a 1Euro filter (reduces jitter for greater accuracy)
+* Smooths RSSI over a rolling time window (15 s by default), dropping outliers before averaging, and reports the variance (reduces jitter for greater accuracy)
 
 ## Ways to Use ESPresense
 

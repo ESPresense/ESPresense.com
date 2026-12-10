@@ -85,7 +85,7 @@ These boards run ESPresense, but antenna and module QC vary — RSSI from one of
 
 ## Ethernet and PoE boards
 
-A wired node keeps WiFi out of the way, and a PoE board needs only one cable. Ethernet works on the `esp32` and `esp32s3` builds. Pick the board under **Ethernet Type** on the Network page, or apply the board's [template](/configuration/templates). Most of these are original-ESP32 boards, because that's where the Ethernet MAC is.
+A wired node keeps WiFi out of the way, and a PoE board needs only one cable. Ethernet works on the `esp32`, `esp32s3` and `esp32c3` builds. Pick the board under **Ethernet Type** on the Network page, or apply the board's [template](/configuration/templates). Most of these are original-ESP32 boards, because that's where the Ethernet MAC is.
 
 | Board | Ethernet Type | PoE | Notes |
 |:------|:--------------|:----|:------|
@@ -96,6 +96,7 @@ A wired node keeps WiFi out of the way, and a PoE board needs only one cable. Et
 | [LilyGO T-Internet-POE](/nodes/lilygo-t-internet-poe) | LilyGO-T-ETH-POE | 802.3af, isolated | No USB data port; flash with an adapter |
 | [LilyGO T-ETH-Lite (ESP32)](/nodes/lilygo-t-eth-lite) | LilyGO-T-ETH-Lite (RTL8201) | Shield | No USB data port. Not the S3 version |
 | [WT32-ETH01](/nodes/wt32-eth01) | WT32-ETH01 | No | Cheapest wired node. No USB, some units hang at power-up |
+| WT32-ETH01 EVO | WT32-ETH01 EVO (DM9051) | No | ESP32-C3 version, `esp32c3` build. Not tested on hardware yet |
 | [EST-PoE-32](/nodes/est-poe-32) | EST-PoE-32 | Low power, not isolated | Often sold out |
 | [QuinLED-ESP32 (Ethernet)](/nodes/quinled-esp32) | QuinLED-ESP32 | No | Comes on QuinLED's "with LAN" LED controllers |
 | [Espressif ESP32-Ethernet-Kit](/nodes/esp32-ethernet-kit) | KIT-VE | 802.3at board | Dev kit, ~$55 |

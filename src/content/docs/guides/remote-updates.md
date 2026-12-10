@@ -38,7 +38,7 @@ espresense/rooms/kitchen/auto_update    ON / OFF
 espresense/rooms/kitchen/update_error   last failure, or empty
 ```
 
-Automatic checks are skipped while free heap is below about 70 KB, so a memory-starved node will not update until it recovers or reboots.
+Automatic checks are skipped while free heap is below about 40 KB or the largest free block is below 8 KB, so a memory-starved node will not update until it recovers or reboots.
 
 ## Update now
 
