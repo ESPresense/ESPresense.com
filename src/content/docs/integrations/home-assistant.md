@@ -99,6 +99,8 @@ does not have every entity in this table.
 
 <!-- ha-discovery-inventory:end -->
 
+QMP6988 Pressure and QMP6988 Temperature require firmware with the QMP6988 driver. They do not appear on released firmware through v5.0.1, even when configured.
+
 They appear as device + entities in Mosquitto broker card on the **integrations** page.
 
 [![Open your Home Assistant instance and show your integrations.](https://my.home-assistant.io/badges/integrations.svg)](https://my.home-assistant.io/redirect/integrations/)
