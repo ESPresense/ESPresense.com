@@ -5,6 +5,7 @@ addon:
   name: "M5Stack ENV III"
   sensors: "SHT30 (temperature, humidity) and QMP6988 (temperature, pressure)"
   connection: "GROVE I2C (SHT30 at 0x44, QMP6988 at 0x70)"
+  verified: "Tested on an AtomS3 Lite with ENV III on 2026-12-16 using QMP6988 firmware commit 7c4f277. Both sensors reported via MQTT."
   template:
     SHT_I2c_Bus: 1
     QMP6988_I2c_Bus: 1
@@ -12,10 +13,6 @@ addon:
 ---
 
 import AddonPage from '../../../components/AddonPage.astro';
-
-:::caution[Unverified]
-These settings follow the sensor datasheets and the built-in drivers but haven't been checked on this module with the current firmware yet.
-:::
 
 <AddonPage part="summary" />
 
@@ -30,3 +27,5 @@ These settings follow the sensor datasheets and the built-in drivers but haven't
 - The SHT30 publishes `temperature` and `humidity`, the same topics as an SCD4x CO2 sensor, so don't run both on one node.
 - The QMP6988 publishes `qmp6988_temperature` and `qmp6988_pressure`. Home Assistant discovers them as separate QMP6988 temperature and pressure entities.
 - The QMP6988 fields need firmware with the QMP6988 driver. Released firmware through v5.0.1 ignores them and reads only the SHT30.
+
+The AtomS3 Lite with ENV III was tested with [firmware commit 7c4f277](https://github.com/50watt/ESPresense/commit/7c4f277bb6b794be3236decf0c9f29c9374fc94a). The QMP6988 initialized at `0x70` on bus 1 and reported temperature and pressure. Other board combinations have not been verified by this test.
