@@ -83,6 +83,8 @@ does not have every entity in this table.
 | Max Distance | number | Standard node |
 | Power | sensor | When the relevant hardware or feature is configured |
 | Prerelease | switch | Standard node |
+| QMP6988 Pressure | sensor | When the relevant hardware or feature is configured |
+| QMP6988 Temperature | sensor | When the relevant hardware or feature is configured |
 | Raw Weight | sensor | When the relevant hardware or feature is configured |
 | Restart | button | Standard node |
 | SCD30 CO2 | sensor | When the relevant hardware or feature is configured |
