@@ -83,6 +83,8 @@ does not have every entity in this table.
 | Max Distance | number | Standard node |
 | Power | sensor | When the relevant hardware or feature is configured |
 | Prerelease | switch | Standard node |
+| QMP6988 Pressure | sensor | When the relevant hardware or feature is configured |
+| QMP6988 Temperature | sensor | When the relevant hardware or feature is configured |
 | Raw Weight | sensor | When the relevant hardware or feature is configured |
 | Restart | button | Standard node |
 | SCD30 CO2 | sensor | When the relevant hardware or feature is configured |
@@ -96,6 +98,8 @@ does not have every entity in this table.
 | Voltage | sensor | When the relevant hardware or feature is configured |
 
 <!-- ha-discovery-inventory:end -->
+
+QMP6988 Pressure and QMP6988 Temperature require firmware with the QMP6988 driver. They do not appear on released firmware through v5.0.1, even when configured.
 
 They appear as device + entities in Mosquitto broker card on the **integrations** page.
 
