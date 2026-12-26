@@ -77,11 +77,20 @@ These boards run ESPresense, but antenna and module QC vary — RSSI from one of
 | Board | Caveat | Source |
 |:------|:-------|:-------|
 | AZDelivery ESP32 NodeMCU (WROOM-32 module on a generic dev board) | Works but no brand QC | [#2334][p] / [#1567][1567], [#1577][1577] |
+| ESP32-C3 SUPER MINI (generic mini dev board) | Runs, but sparse reception in a real house: 3–7 fixes per beacon, vs 14–18 on the known-good boards that replaced it in the same spots ([report below](#community-report-super-mini-vs-seeed-c3-with-an-external-antenna)) | [#2220][2220] |
 | Generic D1 Mini ESP32 (Micro-B and USB-C) | Multiple users report working in practice; same no-brand → no-QC caveat on the RF front-end | [#2334][p] / [#162][162] |
 | LOLIN D32 ESP32 | Works; unbranded RF caveat | [#2334][p] |
 | [M5StickC Plus](/nodes/m5stickc-plus) | Built-in battery is a liability for a fixed-in-place node | [#2334][p] |
 | [Macchina A0](/nodes/macchina-a0) | Car OBD-II dongle. From v5 it runs the plain `esp32` build with a board template instead of its own flavor | [#2530](https://github.com/ESPresense/ESPresense/pull/2530) |
 | SEEEDSTUDIO XIAO ESP32-C3 ([amz/us](https://amzn.to/4e4zCRp), 3-pack) | Runs on the `esp32c3` flavour. One report of a board overheating ([#1364][1364]); use a known-good USB-C cable and a real power supply | [#2334][p] / [#1364][1364] |
+
+### Community report: SUPER MINI vs Seeed C3 with an external antenna
+
+One house, before/after, December 2026. @plackettsj1 replaced his ESP32-C3 SUPER MINI nodes with Seeed ESP32-C3 boards with an external antenna — he didn't say which Seeed model, and this is a separate report from the XIAO overheating one above. Typical fixes per beacon went from **3–7 to 14–18**, measured after the new boards had been in place 24 hours; his Nadaraya-Watson baseline then held 0.2–0.3 m position standard deviation with every beacon in the correct room. Source: [his Dec 12 comment on #2220][2220], with the caveats below following the [write-up in the boards pin #2334][2334qa].
+
+**The catch:** an MQTT cleanup of stale beacons and node positions, and a 24-hour settling period, happened around the same swap — this is not a controlled A/B. Fix count is a reception metric the cleanup can't explain, so the antenna is the most plausible driver, but it isn't isolated. This report alone doesn't move any board between tiers.
+
+It also doesn't overturn the [external-antenna tip in #2334][p]: a good 3D antenna in free air still usually beats a marginal external antenna behind a metal box. What this report adds is the other direction — a tiny onboard antenna on a cheap C3 lost badly to a known-good board with an external antenna in the same spots. Don't over-generalize either way.
 
 ## Ethernet and PoE boards
 
@@ -166,3 +175,5 @@ Each of these comes up often enough that it's worth saying plainly:
 [1364]: https://github.com/ESPresense/ESPresense/discussions/1364
 [1567]: https://github.com/ESPresense/ESPresense/discussions/1567
 [1577]: https://github.com/ESPresense/ESPresense/discussions/1577
+[2220]: https://github.com/ESPresense/ESPresense/issues/2220#issuecomment-7651150854
+[2334qa]: https://github.com/ESPresense/ESPresense/discussions/2334#discussioncomment-20770390
